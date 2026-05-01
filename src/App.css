@@ -11,8 +11,8 @@
 
 /* Base A4 dimensions in CSS */
 .a4-page {
-  width: 210mm;
-  height: 297mm;
+  width: 297mm;
+  height: 210mm;
   padding: 10mm; 
   box-sizing: border-box;
 }
@@ -21,8 +21,8 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(5, 1fr);
-  width: 190mm; /* 210 - 20 (padding) */
-  height: 277mm; /* 297 - 20 (padding) */
+  width: 277mm; /* 297 - 20 (padding) */
+  height: 190mm; /* 210 - 20 (padding) */
   box-sizing: border-box;
 }
 
@@ -54,7 +54,7 @@
 
 /* Front card styling */
 .fc-word {
-  font-size: 1.8rem;
+  font-size: 1.4rem;
   font-weight: 700;
   font-family: 'Times New Roman', Times, serif;
   color: #111827;
@@ -62,24 +62,25 @@
 }
 
 .fc-pronunciation {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   color: #6b7280;
   font-family: 'Courier New', Courier, monospace;
 }
 
 .fc-example {
-  margin-top: 2mm;
-  font-size: 0.85rem;
+  margin-top: 1mm;
+  font-size: 0.75rem;
   color: #374151;
   font-style: italic;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 /* Back card styling */
 .fc-definition {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 500;
   color: #111827;
+  line-height: 1.2;
 }
 
 .fc-pos {
@@ -89,10 +90,10 @@
 }
 
 .fc-translation {
-  margin-top: 3mm;
-  font-size: 0.85rem;
+  margin-top: 1.5mm;
+  font-size: 0.75rem;
   color: #4b5563;
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
 .fc-example-label {
@@ -108,7 +109,7 @@
 /* Print Styles */
 @media print {
   @page {
-    size: A4 portrait;
+    size: A4 landscape;
     margin: 10mm; /* If browser enforces margins, it might shrink it, but 10mm is safe */
   }
 
@@ -144,13 +145,13 @@
     padding: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    max-width: 190mm !important;
-    max-height: 277mm !important;
+    max-width: 277mm !important;
+    max-height: 190mm !important;
     page-break-after: always;
   }
 
   .card-grid {
-    width: 190mm !important;
-    height: 277mm !important;
+    width: 277mm !important;
+    height: 190mm !important;
   }
 }

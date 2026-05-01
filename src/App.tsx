@@ -284,7 +284,7 @@ ${inputText}`;
                <ul className="text-sm text-indigo-800 space-y-2 list-disc pl-4">
                   <li><strong>AI Generate:</strong> Paste English words into the box and click AI generate. Pronunciations, POS, Chinese definitions, and examples will be automatically fetched.</li>
                   <li><strong>Manual Import:</strong> Paste data separated by pipes, e.g.<br/><code className="bg-indigo-100 px-1 py-0.5 rounded ml-1 font-mono text-xs select-all">Word | POS | Definition | Example | Example Trans</code></li>
-                  <li>In the Print Preview, every page displays 20 cards (4x5 grid). Back definitions align perfectly when printed <strong>Double-Sided (flip on long edge)</strong>.</li>
+                  <li>In the Print Preview, every page displays 20 cards (4x5 grid). Back definitions align perfectly when printed <strong>Double-Sided (flip on short edge)</strong> since the paper is Landscape.</li>
                </ul>
             </div>
           </div>
@@ -422,7 +422,7 @@ ${inputText}`;
              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 max-w-2xl text-sm text-amber-900 shadow-sm">
                 <div className="flex items-start mb-2">
                    <Printer className="w-5 h-5 mr-2 text-amber-600 flex-shrink-0" />
-                   <p><strong>For Printing:</strong> Before printing, select <strong className="text-black">A4 Paper Size</strong> and <strong className="text-black">Double-Sided (Flip on Long Edge)</strong>.</p>
+                   <p><strong>For Printing:</strong> Before printing, select <strong className="text-black">Landscape Orientation</strong>, <strong className="text-black">A4 Paper Size</strong>, and <strong className="text-black">Double-Sided (Flip on Short Edge)</strong>.</p>
                 </div>
                 <div className="flex items-start">
                    <FileDown className="w-5 h-5 mr-2 text-amber-600 flex-shrink-0" />
