@@ -30,7 +30,7 @@ export default function App() {
 
   const handleManualImport = () => {
     if (!inputText.trim()) {
-      setErrorMsg('Please enter some text in the format: Word | POS | Definition | Example | Example Translation');
+      setErrorMsg('Please enter some text in the format: Word [[pronunciation]] | POS | Definition | Example | Example Translation');
       return;
     }
 
@@ -42,10 +42,24 @@ export default function App() {
       // split by either full-width or half-width pipe
       const parts = line.split(/[|｜]/).map(s => s.trim());
       if (parts.length >= 1) {
+        let rawWord = parts[0] || '';
+        let word = rawWord;
+        let pronunciation = '';
+
+        const match = rawWord.match(/^(.*?)\s*(\[\[.*?\]\]|\[.*?\]|\/.*?\/)\s*$/);
+        if (match) {
+          word = match[1].trim();
+          let p = match[2].trim();
+          if (p.startsWith('[[') && p.endsWith(']]')) {
+             p = `[${p.substring(2, p.length - 2)}]`;
+          }
+          pronunciation = p;
+        }
+
         newCards.push({
           id: Math.random().toString(36).substring(2, 9),
-          word: parts[0] || '',
-          pronunciation: '', // No pronunciation in this format 
+          word: word,
+          pronunciation: pronunciation,
           pos: parts[1] || '',
           definition: parts[2] || '',
           example: parts[3] || '',
@@ -222,7 +236,7 @@ ${inputText}`;
               <textarea 
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                placeholder="Paste words for AI generation...&#10;OR paste manual format:&#10;Word | POS | Definition | Example | Example Translation"
+                placeholder="Paste words for AI generation...&#10;OR paste manual format:&#10;Word [[pronunciation]] | POS | Definition | Example | Example Translation"
                 className="w-full h-48 p-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none font-sans text-sm text-gray-700"
               />
               
@@ -283,7 +297,7 @@ ${inputText}`;
                <h3 className="font-semibold text-indigo-900 mb-2">Instructions</h3>
                <ul className="text-sm text-indigo-800 space-y-2 list-disc pl-4">
                   <li><strong>AI Generate:</strong> Paste English words into the box and click AI generate. Pronunciations, POS, Chinese definitions, and examples will be automatically fetched.</li>
-                  <li><strong>Manual Import:</strong> Paste data separated by pipes, e.g.<br/><code className="bg-indigo-100 px-1 py-0.5 rounded ml-1 font-mono text-xs select-all">Word | POS | Definition | Example | Example Trans</code></li>
+                  <li><strong>Manual Import:</strong> Paste data separated by pipes (pronunciation is optional), e.g.<br/><code className="bg-indigo-100 px-1 py-0.5 rounded ml-1 font-mono text-xs select-all">Word [[pron]] | POS | Definition | Example | Example Trans</code></li>
                   <li>In the Print Preview, every page displays 20 cards (4x5 grid). Back definitions align perfectly when printed <strong>Double-Sided (flip on short edge)</strong> since the paper is Landscape.</li>
                </ul>
             </div>
