@@ -142,12 +142,13 @@
 
   .a4-page {
     margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 277mm !important;
-    max-height: 190mm !important;
+    padding: 10mm !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    max-width: 297mm !important;
+    max-height: 210mm !important;
     page-break-after: always;
+    box-sizing: border-box !important;
   }
 
   .card-grid {
