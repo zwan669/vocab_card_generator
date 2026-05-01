@@ -1,0 +1,156 @@
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+/* Base A4 dimensions in CSS */
+.a4-page {
+  width: 210mm;
+  height: 297mm;
+  padding: 10mm; 
+  box-sizing: border-box;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  width: 190mm; /* 210 - 20 (padding) */
+  height: 277mm; /* 297 - 20 (padding) */
+  box-sizing: border-box;
+}
+
+.flashcard {
+  border: 0.5px dashed #d1d5db;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.flashcard:nth-child(n) {
+  border-right-width: 0.25px;
+  border-left-width: 0.25px;
+  border-top-width: 0.25px;
+  border-bottom-width: 0.25px;
+}
+
+.card-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4mm;
+  gap: 2mm;
+}
+
+/* Front card styling */
+.fc-word {
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-family: 'Times New Roman', Times, serif;
+  color: #111827;
+  line-height: 1.1;
+}
+
+.fc-pronunciation {
+  font-size: 0.95rem;
+  color: #6b7280;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.fc-example {
+  margin-top: 2mm;
+  font-size: 0.85rem;
+  color: #374151;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+/* Back card styling */
+.fc-definition {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #111827;
+}
+
+.fc-pos {
+  font-style: italic;
+  color: #4f46e5;
+  margin-right: 4px;
+}
+
+.fc-translation {
+  margin-top: 3mm;
+  font-size: 0.85rem;
+  color: #4b5563;
+  line-height: 1.4;
+}
+
+.fc-example-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: #9ca3af;
+  margin-bottom: 2px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+
+/* Print Styles */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm; /* If browser enforces margins, it might shrink it, but 10mm is safe */
+  }
+
+  body {
+    background-color: white !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* Reset outer containers so background doesn't affect print */
+  .bg-gray-100 {
+    background-color: transparent !important;
+  }
+  .min-h-screen {
+    min-height: auto !important;
+  }
+  .shadow-2xl {
+    box-shadow: none !important;
+  }
+  
+  .print-content {
+    display: block;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .a4-page {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 190mm !important;
+    max-height: 277mm !important;
+    page-break-after: always;
+  }
+
+  .card-grid {
+    width: 190mm !important;
+    height: 277mm !important;
+  }
+}

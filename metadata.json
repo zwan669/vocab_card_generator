@@ -1,0 +1,6 @@
+{
+  "name": "Vocabulary Flashcard Generator",
+  "description": "Generate A4 printable 4x5 vocabulary flashcards from text. Backed by Gemini AI to automatically populate pronunciations, Example sentences, and Chinese definitions. Ensures perfect front-to-back alignment for double-sided printing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
