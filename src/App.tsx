@@ -436,14 +436,14 @@ ${inputText}`;
              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 max-w-2xl text-sm text-amber-900 shadow-sm">
                 <div className="flex items-start mb-2">
                    <Printer className="w-5 h-5 mr-2 text-amber-600 flex-shrink-0" />
-                   <p><strong>For Printing:</strong> Before printing, select <strong className="text-black">Landscape Orientation</strong>, <strong className="text-black">A4 Paper Size</strong>, and <strong className="text-black">Double-Sided (Flip on Short Edge)</strong>.</p>
+                   <p><strong>For Printing:</strong> Before printing, select <strong className="text-black">Landscape Orientation</strong>, <strong className="text-black">A4 Paper Size</strong>, and <strong className="text-black">Double-Sided (Flip on Short Edge)</strong>. Ensure <strong className="text-black">Headers and footers</strong> are unchecked.</p>
                 </div>
                 <div className="flex items-start">
                    <FileDown className="w-5 h-5 mr-2 text-amber-600 flex-shrink-0" />
-                   <p><strong>For PDF Export:</strong> Click "Export PDF" and then choose <strong className="text-black">"Save as PDF"</strong> as your destination in the print dialog.</p>
+                   <p><strong>For PDF Export:</strong> Click "Export PDF" and then choose <strong className="text-black">"Save as PDF"</strong> as your destination in the print dialog. Ensure <strong className="text-black">Headers and footers</strong> are unchecked.</p>
                 </div>
              </div>
-             <p className="text-gray-400 text-xs">Note: Set margins to "None" or "Default" depending on your browser. The CSS handles layout margins automatically.</p>
+             <p className="text-gray-400 text-xs">Note: CSS is set to remove margins, which hides default URLs and timestamps. If you still see them, uncheck "Headers and footers" in your print dialog.</p>
           </div>
 
           <div className="print-content flex flex-col items-center space-y-12 mt-6">
