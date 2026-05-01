@@ -17,6 +17,9 @@ interface Flashcard {
   definition: string;
   example: string;
   exampleTranslation: string;
+  pastTense?: string;
+  pastParticiple?: string;
+  cardType?: 'standard' | 'verb';
 }
 
 type AppMode = 'EDITOR' | 'PREVIEW';
@@ -27,10 +30,15 @@ export default function App() {
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [manualImportType, setManualImportType] = useState<'standard' | 'verb'>('standard');
 
   const handleManualImport = () => {
     if (!inputText.trim()) {
-      setErrorMsg('Please enter some text in the format: Word [[pronunciation]] | POS | Definition | Example | Example Translation');
+      if (manualImportType === 'standard') {
+        setErrorMsg('Please enter some text in the format: Word [[pronunciation]] | POS | Definition | Example | Example Translation');
+      } else {
+        setErrorMsg('Please enter some text in the format: Word | Definition | Past Tense | Past Participle');
+      }
       return;
     }
 
@@ -41,7 +49,21 @@ export default function App() {
       if (!line.trim()) continue;
       // split by either full-width or half-width pipe
       const parts = line.split(/[|｜]/).map(s => s.trim());
-      if (parts.length >= 1) {
+      
+      if (manualImportType === 'verb') {
+        newCards.push({
+          id: Math.random().toString(36).substring(2, 9),
+          word: parts[0] || '',
+          pronunciation: '',
+          pos: 'v.',
+          definition: parts[1] || '',
+          example: '',
+          exampleTranslation: '',
+          pastTense: parts[2] || '',
+          pastParticiple: parts[3] || '',
+          cardType: 'verb'
+        });
+      } else if (parts.length >= 1) {
         let rawWord = parts[0] || '';
         let word = rawWord;
         let pronunciation = '';
@@ -63,7 +85,8 @@ export default function App() {
           pos: parts[1] || '',
           definition: parts[2] || '',
           example: parts[3] || '',
-          exampleTranslation: parts[4] || ''
+          exampleTranslation: parts[4] || '',
+          cardType: 'standard'
         });
       }
     }
@@ -135,7 +158,8 @@ ${inputText}`;
         const parsed: Omit<Flashcard, 'id'>[] = JSON.parse(textResponse);
         const newCards: Flashcard[] = parsed.map(c => ({
           ...c,
-          id: Math.random().toString(36).substring(2, 9)
+          id: Math.random().toString(36).substring(2, 9),
+          cardType: 'standard'
         }));
         setCards(prev => [...prev, ...newCards]);
         setInputText('');
@@ -170,7 +194,8 @@ ${inputText}`;
               pos: row.pos || row.POS || row['Part of Speech'] || '',
               definition: row.definition || row.Definition || row.meaning || row.Meaning || '',
               example: row.example || row.Example || row['Example Sentence'] || '',
-              exampleTranslation: row.exampleTranslation || row.translation || row.Translation || ''
+              exampleTranslation: row.exampleTranslation || row.translation || row.Translation || '',
+              cardType: 'standard' as const
             }));
             setCards(prev => [...prev, ...mapped]);
           }
@@ -201,7 +226,8 @@ ${inputText}`;
       pos: '',
       definition: '',
       example: '',
-      exampleTranslation: ''
+      exampleTranslation: '',
+      cardType: 'standard'
     }]);
   };
 
@@ -263,14 +289,24 @@ ${inputText}`;
                   )}
                 </button>
                 
-                <button 
-                  onClick={handleManualImport}
-                  disabled={isLoading}
-                  className="w-full relative bg-emerald-600 text-white p-3 rounded-xl font-medium hover:bg-emerald-700 transition disabled:opacity-70 flex items-center justify-center group shadow-sm"
-                >
-                  <FileText className="w-5 h-5 mr-2" />
-                  Manual Import (Split by |)
-                </button>
+                <div className="flex flex-col space-y-2 pt-2">
+                   <select 
+                      value={manualImportType}
+                      onChange={(e) => setManualImportType(e.target.value as 'standard' | 'verb')}
+                      className="text-sm bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-gray-700 outline-none focus:border-emerald-500 w-full"
+                   >
+                      <option value="standard">Standard: Word | POS | Def | Ex | Trans</option>
+                      <option value="verb">Verb: Word | Def | Past Tense | Past Participle</option>
+                   </select>
+                   <button 
+                     onClick={handleManualImport}
+                     disabled={isLoading}
+                     className="w-full relative bg-emerald-600 text-white p-3 rounded-xl font-medium hover:bg-emerald-700 transition disabled:opacity-70 flex items-center justify-center group shadow-sm"
+                   >
+                     <FileText className="w-5 h-5 mr-2" />
+                     Manual Import
+                   </button>
+                </div>
                 
                 <div className="relative flex py-2 items-center">
                   <div className="flex-grow border-t border-gray-200"></div>
@@ -343,20 +379,44 @@ ${inputText}`;
                                <input value={card.pos} onChange={e => updateCard(card.id, 'pos', e.target.value)} className="w-full block text-sm text-gray-600 border-b border-transparent hover:border-gray-300 focus:border-indigo-500 focus:outline-none py-1 transition" />
                             </div>
                          </div>
-                         <div className="border-t border-gray-100 pt-3">
+                         <div className="border-t border-gray-100 pt-3 flex justify-between items-center">
                             <label className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Definition (Back)</label>
+                            <select 
+                              value={card.cardType || 'standard'} 
+                              onChange={e => updateCard(card.id, 'cardType', e.target.value)}
+                              className="text-[10px] uppercase font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded px-2 py-0.5"
+                            >
+                               <option value="standard">Standard Card</option>
+                               <option value="verb">Verb Forms Card</option>
+                            </select>
+                         </div>
+                         <div>
                             <input value={card.definition} onChange={e => updateCard(card.id, 'definition', e.target.value)} className="w-full block text-sm text-gray-800 border-b border-transparent hover:border-gray-300 focus:border-indigo-500 focus:outline-none py-1 transition" />
                          </div>
-                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-gray-100 pt-3">
-                            <div>
-                               <label className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Example sentence (Front)</label>
-                               <textarea value={card.example} onChange={e => updateCard(card.id, 'example', e.target.value)} rows={2} className="w-full block text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded p-2 focus:border-indigo-500 focus:bg-white focus:outline-none transition resize-none" />
+                         
+                         {card.cardType === 'verb' ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-gray-100 pt-3">
+                               <div>
+                                  <label className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Past Tense (Back)</label>
+                                  <input value={card.pastTense || ''} onChange={e => updateCard(card.id, 'pastTense', e.target.value)} className="w-full block text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded p-2 focus:border-indigo-500 focus:bg-white focus:outline-none transition" />
+                               </div>
+                               <div>
+                                  <label className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Past Participle (Back)</label>
+                                  <input value={card.pastParticiple || ''} onChange={e => updateCard(card.id, 'pastParticiple', e.target.value)} className="w-full block text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded p-2 focus:border-indigo-500 focus:bg-white focus:outline-none transition" />
+                               </div>
                             </div>
-                            <div>
-                               <label className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Line Meaning (Back)</label>
-                               <textarea value={card.exampleTranslation} onChange={e => updateCard(card.id, 'exampleTranslation', e.target.value)} rows={2} className="w-full block text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded p-2 focus:border-indigo-500 focus:bg-white focus:outline-none transition resize-none" />
+                         ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 border-t border-gray-100 pt-3">
+                               <div>
+                                  <label className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Example sentence (Front)</label>
+                                  <textarea value={card.example} onChange={e => updateCard(card.id, 'example', e.target.value)} rows={2} className="w-full block text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded p-2 focus:border-indigo-500 focus:bg-white focus:outline-none transition resize-none" />
+                               </div>
+                               <div>
+                                  <label className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Line Meaning (Back)</label>
+                                  <textarea value={card.exampleTranslation} onChange={e => updateCard(card.id, 'exampleTranslation', e.target.value)} rows={2} className="w-full block text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded p-2 focus:border-indigo-500 focus:bg-white focus:outline-none transition resize-none" />
+                               </div>
                             </div>
-                         </div>
+                         )}
                       </div>
                    ))}
                 </div>
@@ -459,22 +519,47 @@ ${inputText}`;
                             {page.side === 'FRONT' ? (
                                <div className="card-inner front">
                                   <div className="fc-word">{card.word}</div>
-                                  {card.pronunciation && <div className="fc-pronunciation">{card.pronunciation}</div>}
-                                  {card.example && (
-                                     <div 
-                                        className="fc-example"
-                                        dangerouslySetInnerHTML={{ __html: card.example.replace(/<b>/g, '<strong class="text-black font-bold">').replace(/<\/b>/g, '</strong>') }}
-                                     />
+                                  {card.cardType === 'verb' ? (
+                                     <div className="fc-definition mt-2">{card.definition}</div>
+                                  ) : (
+                                     <>
+                                        {card.pronunciation && <div className="fc-pronunciation">{card.pronunciation}</div>}
+                                        {card.example && (
+                                           <div 
+                                              className="fc-example"
+                                              dangerouslySetInnerHTML={{ __html: card.example.replace(/<b>/g, '<strong class="text-black font-bold">').replace(/<\/b>/g, '</strong>') }}
+                                           />
+                                        )}
+                                     </>
                                   )}
                                </div>
                             ) : (
                                <div className="card-inner back">
-                                  <div className="fc-definition"><span className="fc-pos">{card.pos}</span> {card.definition}</div>
-                                  {card.exampleTranslation && (
-                                     <div className="fc-translation">
-                                        <div className="fc-example-label">e.g.</div>
-                                        {card.exampleTranslation}
+                                  {card.cardType === 'verb' ? (
+                                     <div className="flex flex-col space-y-4 w-full text-center">
+                                        {card.pastTense && (
+                                           <div>
+                                              <div className="text-[9px] uppercase font-bold text-gray-400 tracking-wider mb-1">Past Tense</div>
+                                              <div className="font-semibold text-[1.1rem] text-gray-900">{card.pastTense}</div>
+                                           </div>
+                                        )}
+                                        {card.pastParticiple && (
+                                           <div>
+                                              <div className="text-[9px] uppercase font-bold text-gray-400 tracking-wider mb-1">Past Participle</div>
+                                              <div className="font-semibold text-[1.1rem] text-gray-900">{card.pastParticiple}</div>
+                                           </div>
+                                        )}
                                      </div>
+                                  ) : (
+                                     <>
+                                        <div className="fc-definition"><span className="fc-pos">{card.pos}</span> {card.definition}</div>
+                                        {card.exampleTranslation && (
+                                           <div className="fc-translation">
+                                              <div className="fc-example-label">e.g.</div>
+                                              {card.exampleTranslation}
+                                           </div>
+                                        )}
+                                     </>
                                   )}
                                </div>
                             )}
